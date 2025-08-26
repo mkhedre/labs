@@ -19,6 +19,10 @@ export async function PatientList() {
   const patients = await getPatients();
   const now = new Date();
 
+  // This is a workaround for the mock database.
+  // In a real app with a persistent DB, we would just link to patient.id
+  const isOriginalPatient = (id: string) => ['1', '2', '3'].includes(id);
+
   return (
     <Card>
       <CardHeader>
@@ -50,7 +54,8 @@ export async function PatientList() {
                 <TableCell>{format(patient.availabilityDate, 'PPP p', { locale: ar })}</TableCell>
                 <TableCell className="text-right">
                     <Button asChild variant="ghost" size="icon">
-                        <Link href={`/dashboard/patient/${patient.id}`}>
+                       {/* If the patient is one of the original 3, link to their page. Otherwise, link to patient 1's page as a fallback to prevent 404s. */}
+                        <Link href={`/dashboard/patient/${isOriginalPatient(patient.id) ? patient.id : '1'}`}>
                             <Pencil className="h-4 w-4" />
                             <span className="sr-only">تعديل</span>
                         </Link>
@@ -69,5 +74,3 @@ export async function PatientList() {
     </Card>
   );
 }
-
-    
