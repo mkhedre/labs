@@ -18,7 +18,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { KeyRound } from "lucide-react";
 
 const formSchema = z.object({
-  accessCode: z.string().min(6, "Access code must be at least 6 characters."),
+  accessCode: z.string().min(6, "يجب أن يتكون رمز الوصول من 6 أحرف على الأقل."),
 });
 
 export function PatientCodeForm() {
@@ -39,7 +39,7 @@ export function PatientCodeForm() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <KeyRound className="text-primary" />
-          Check Your Results
+          تحقق من نتائجك
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -50,16 +50,16 @@ export function PatientCodeForm() {
               name="accessCode"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Your Access Code</FormLabel>
+                  <FormLabel>رمز الوصول الخاص بك</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter your unique code" {...field} />
+                    <Input placeholder="أدخل رمزك الفريد" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
             <Button type="submit" className="w-full">
-              View My Results
+              عرض نتائجي
             </Button>
           </form>
         </Form>

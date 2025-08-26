@@ -4,7 +4,7 @@ export function Footer() {
     <footer className="border-t">
       <div className="container flex h-14 items-center justify-center">
         <p className="text-sm text-muted-foreground">
-          &copy; {currentYear} MediResults. All rights reserved.
+          &copy; {currentYear} النتائج الطبية. جميع الحقوق محفوظة.
         </p>
       </div>
     </footer>

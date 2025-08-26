@@ -10,6 +10,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
+import { ar } from 'date-fns/locale';
 
 export async function PatientList() {
   const patients = await getPatients();
@@ -18,16 +19,16 @@ export async function PatientList() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Patient Records</CardTitle>
+        <CardTitle>سجلات المرضى</CardTitle>
       </CardHeader>
       <CardContent>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Patient Name</TableHead>
-              <TableHead>Access Code</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Available On</TableHead>
+              <TableHead>اسم المريض</TableHead>
+              <TableHead>رمز الوصول</TableHead>
+              <TableHead>الحالة</TableHead>
+              <TableHead>متوفر في</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -37,17 +38,17 @@ export async function PatientList() {
                 <TableCell>{patient.accessCode}</TableCell>
                 <TableCell>
                   {now >= patient.availabilityDate ? (
-                    <Badge variant="success">Ready</Badge>
+                    <Badge variant="success">جاهز</Badge>
                   ) : (
-                    <Badge variant="secondary">Pending</Badge>
+                    <Badge variant="secondary">قيد الانتظار</Badge>
                   )}
                 </TableCell>
-                <TableCell>{format(patient.availabilityDate, 'PPP p')}</TableCell>
+                <TableCell>{format(patient.availabilityDate, 'PPP p', { locale: ar })}</TableCell>
               </TableRow>
             ))}
              {patients.length === 0 && (
                 <TableRow>
-                    <TableCell colSpan={4} className="text-center h-24">No patients found.</TableCell>
+                    <TableCell colSpan={4} className="text-center h-24">لم يتم العثور على مرضى.</TableCell>
                 </TableRow>
             )}
           </TableBody>

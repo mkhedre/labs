@@ -4,7 +4,7 @@ import type { Patient } from './types';
 let patients: Patient[] = [
   {
     id: '1',
-    name: 'John Doe',
+    name: 'جون دو',
     accessCode: 'JDOE831A',
     resultUrl: '/results/sample.pdf',
     resultType: 'pdf',
@@ -13,7 +13,7 @@ let patients: Patient[] = [
   },
   {
     id: '2',
-    name: 'Jane Smith',
+    name: 'جين سميث',
     accessCode: 'SJAN295B',
     resultUrl: 'https://picsum.photos/800/1100',
     resultType: 'image',
@@ -22,11 +22,11 @@ let patients: Patient[] = [
   },
     {
     id: '3',
-    name: 'Peter Jones',
+    name: 'بيتر جونز',
     accessCode: 'PJON112C',
     resultUrl: '',
     resultType: 'text',
-    resultText: 'Blood Type: O+\nCholesterol: 180 mg/dL\nGlucose: 95 mg/dL',
+    resultText: 'فصيلة الدم: O+\nالكوليسترول: 180 مجم/ديسيلتر\nالجلوكوز: 95 مجم/ديسيلتر',
     uploadedAt: new Date('2024-07-21T09:00:00Z'),
     availabilityDate: new Date(new Date().getTime() + 24 * 60 * 60 * 1000), // Available tomorrow
   },

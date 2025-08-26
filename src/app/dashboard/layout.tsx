@@ -11,7 +11,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <SidebarHeader>
                     <Link href="/" className="flex items-center gap-2 font-bold text-lg">
                         <FlaskConical className="h-6 w-6 text-primary" />
-                        <span>MediResults</span>
+                        <span>النتائج الطبية</span>
                     </Link>
                 </SidebarHeader>
                 <SidebarContent>
@@ -20,7 +20,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                             <SidebarMenuButton asChild isActive>
                                 <Link href="/dashboard">
                                     <LayoutDashboard />
-                                    <span>Dashboard</span>
+                                    <span>لوحة التحكم</span>
                                 </Link>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
@@ -33,8 +33,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                             <AvatarFallback>DS</AvatarFallback>
                         </Avatar>
                         <div className="flex flex-col">
-                            <span className="font-semibold text-sm">Dr. Smith</span>
-                            <span className="text-xs text-muted-foreground">Cardiologist</span>
+                            <span className="font-semibold text-sm">د. سميث</span>
+                            <span className="text-xs text-muted-foreground">طبيب قلب</span>
                         </div>
                         <Button variant="ghost" size="icon" className="ml-auto" asChild>
                             <Link href="/">
@@ -48,7 +48,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
                     <div className="container flex h-14 items-center">
                         <SidebarTrigger className="md:hidden" />
-                        <h1 className="font-semibold text-xl ml-4 md:ml-0">Doctor Dashboard</h1>
+                        <h1 className="font-semibold text-xl ml-4 md:ml-0">لوحة تحكم الطبيب</h1>
                     </div>
                 </header>
                 <main className="p-4 md:p-8">

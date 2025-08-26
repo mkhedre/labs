@@ -8,13 +8,13 @@ export function Header() {
       <div className="container flex h-14 items-center">
         <Link href="/" className="flex items-center gap-2 font-bold">
           <FlaskConical className="h-6 w-6 text-primary" />
-          <span className="text-lg">MediResults</span>
+          <span className="text-lg">النتائج الطبية</span>
         </Link>
-        <nav className="ml-auto flex items-center gap-4">
+        <nav className="mr-auto flex items-center gap-4">
           <Button asChild>
             <Link href="/login">
-              <Stethoscope className="mr-2 h-4 w-4" />
-              Doctor Portal
+              <Stethoscope className="ml-2 h-4 w-4" />
+              بوابة الطبيب
             </Link>
           </Button>
         </nav>

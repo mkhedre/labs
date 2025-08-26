@@ -16,8 +16,8 @@ export default function LoginPage() {
         e.preventDefault();
         // In a real app, you'd handle authentication here.
         toast({
-            title: "Login Successful",
-            description: "Redirecting to your dashboard...",
+            title: "تم تسجيل الدخول بنجاح",
+            description: "جاري إعادة توجيهك إلى لوحة التحكم الخاصة بك...",
         });
         router.push('/dashboard');
     }
@@ -28,21 +28,21 @@ export default function LoginPage() {
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-2xl">
                         <Stethoscope className="text-primary" />
-                        Doctor Portal
+                        بوابة الطبيب
                     </CardTitle>
-                    <CardDescription>Enter your credentials to access your dashboard.</CardDescription>
+                    <CardDescription>أدخل بيانات الاعتماد الخاصة بك للوصول إلى لوحة التحكم الخاصة بك.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <form onSubmit={handleLogin} className="space-y-4">
                         <div className="space-y-2">
-                            <Label htmlFor="email">Email</Label>
+                            <Label htmlFor="email">البريد الإلكتروني</Label>
                             <Input id="email" type="email" placeholder="doctor@example.com" required />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="password">Password</Label>
+                            <Label htmlFor="password">كلمة المرور</Label>
                             <Input id="password" type="password" required />
                         </div>
-                        <Button type="submit" className="w-full">Login</Button>
+                        <Button type="submit" className="w-full">تسجيل الدخول</Button>
                     </form>
                 </CardContent>
             </Card>

@@ -7,23 +7,23 @@ import Image from "next/image";
 const services = [
   {
     icon: <Beaker className="h-8 w-8 text-primary" />,
-    title: "Clinical Chemistry",
-    description: "Comprehensive metabolic panels, lipid profiles, and more.",
+    title: "الكيمياء السريرية",
+    description: "لوحات التمثيل الغذائي الشاملة، وملفات الدهون، وأكثر من ذلك.",
   },
   {
     icon: <Microscope className="h-8 w-8 text-primary" />,
-    title: "Hematology",
-    description: "Complete blood counts (CBC), coagulation tests, and blood disorder analysis.",
+    title: "أمراض الدم",
+    description: "تعداد الدم الكامل (CBC)، واختبارات التخثر، وتحليل اضطرابات الدم.",
   },
   {
     icon: <Stethoscope className="h-8 w-8 text-primary" />,
-    title: "Microbiology",
-    description: "Identification of bacteria, fungi, and parasites to diagnose infections.",
+    title: "علم الأحياء الدقيقة",
+    description: "تحديد البكتيريا والفطريات والطفيليات لتشخيص العدوى.",
   },
   {
     icon: <HeartPulse className="h-8 w-8 text-primary" />,
-    title: "Cardiology Diagnostics",
-    description: "Advanced heart health screenings and cardiac marker analysis.",
+    title: "تشخيص أمراض القلب",
+    description: "فحوصات متقدمة لصحة القلب وتحليل علامات القلب.",
   },
 ];
 
@@ -35,12 +35,10 @@ export default function Home() {
         <section className="container grid lg:grid-cols-2 gap-12 items-center py-12 md:py-24">
           <div className="space-y-4">
             <h1 className="text-4xl md:text-5xl font-bold tracking-tighter">
-              Fast, Accurate, and Secure Lab Results.
+              نتائج مخبرية سريعة ودقيقة وآمنة.
             </h1>
             <p className="text-lg text-muted-foreground">
-              MediResults provides state-of-the-art laboratory services with a
-              focus on patient convenience and data security. Access your results
-              online with your unique code.
+              تقدم MediResults خدمات مخبرية حديثة مع التركيز على راحة المريض وأمن البيانات. يمكنك الوصول إلى نتائجك عبر الإنترنت باستخدام رمزك الفريد.
             </p>
           </div>
           <div className="flex justify-center">
@@ -51,9 +49,9 @@ export default function Home() {
         <section id="services" className="py-12 md:py-24 bg-card">
           <div className="container">
             <div className="text-center space-y-4 mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold">Our Services</h2>
+              <h2 className="text-3xl md:text-4xl font-bold">خدماتنا</h2>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                We offer a wide range of diagnostic tests to meet your healthcare needs.
+                نحن نقدم مجموعة واسعة من الاختبارات التشخيصية لتلبية احتياجات الرعاية الصحية الخاصة بك.
               </p>
             </div>
             <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -70,9 +68,9 @@ export default function Home() {
 
         <section className="container flex flex-col md:flex-row items-center gap-8 py-12 md:py-24">
             <div className="flex-1 space-y-4">
-                <h2 className="text-3xl md:text-4xl font-bold">Trusted by Professionals</h2>
+                <h2 className="text-3xl md:text-4xl font-bold">موثوق به من قبل المحترفين</h2>
                 <p className="text-lg text-muted-foreground">
-                    Our lab is equipped with the latest technology and staffed by experienced professionals dedicated to providing the highest quality of care.
+                    مختبرنا مجهز بأحدث التقنيات ويعمل به محترفون ذوو خبرة ملتزمون بتقديم أعلى مستويات الجودة في الرعاية.
                 </p>
             </div>
             <div className="flex-1">

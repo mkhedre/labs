@@ -10,21 +10,21 @@ export async function handleGenerateCode(patientName: string) {
   'use server';
   try {
     if (!patientName || patientName.trim().length < 3) {
-      return { error: 'Patient name must be at least 3 characters long.' };
+      return { error: 'يجب أن يتكون اسم المريض من 3 أحرف على الأقل.' };
     }
     const patientId = new Date().getTime().toString(); // Simple unique ID for now
     const result = await generateUniqueCode({ patientName, patientId });
     return { success: result.accessCode };
   } catch (error) {
     console.error('Error generating code:', error);
-    return { error: 'Failed to generate access code.' };
+    return { error: 'فشل في إنشاء رمز الوصول.' };
   }
 }
 
 const AddPatientSchema = z.object({
-  name: z.string().min(3, 'Patient name is required.'),
-  accessCode: z.string().min(6, 'A valid access code is required.'),
-  availabilityDate: z.string().min(1, 'Availability date is required.'),
+  name: z.string().min(3, 'اسم المريض مطلوب.'),
+  accessCode: z.string().min(6, 'مطلوب رمز وصول صالح.'),
+  availabilityDate: z.string().min(1, 'تاريخ التوفر مطلوب.'),
 });
 
 export async function createPatientAction(prevState: any, formData: FormData) {
@@ -37,7 +37,7 @@ export async function createPatientAction(prevState: any, formData: FormData) {
     if (!validatedFields.success) {
         return {
             errors: validatedFields.error.flatten().fieldErrors,
-            message: 'Missing Fields. Failed to Create Patient.',
+            message: 'الحقول ناقصة. فشل في إنشاء المريض.',
         };
     }
 
@@ -56,9 +56,9 @@ export async function createPatientAction(prevState: any, formData: FormData) {
     try {
         await dbAddPatient(newPatientData);
     } catch(e) {
-        return { message: "Database Error: Failed to create patient." };
+        return { message: "خطأ في قاعدة البيانات: فشل في إنشاء المريض." };
     }
 
     revalidatePath('/dashboard');
-    return { message: `Successfully added patient ${name}.`, success: true, errors: {} };
+    return { message: `تمت إضافة المريض ${name} بنجاح.`, success: true, errors: {} };
 }
