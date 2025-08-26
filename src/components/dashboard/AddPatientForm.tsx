@@ -14,18 +14,20 @@ import { format } from 'date-fns';
 import { ar } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" disabled={pending} className="w-full">
       {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-      إضافة مريض
+      إضافة وتعديل المريض
     </Button>
   );
 }
 
 export function AddPatientForm() {
+  const router = useRouter();
   const initialState = { message: null, errors: {}, success: false };
   const [state, dispatch] = useFormState(createPatientAction, initialState);
   const [date, setDate] = useState<Date>();
@@ -47,14 +49,10 @@ export function AddPatientForm() {
   };
   
   useEffect(() => {
-    if (state.success) {
-      toast({ title: "نجاح", description: state.message });
-      setPatientName('');
-      setAccessCode('');
-      setDate(undefined);
-    } else if (state.message && !state.success && state.errors) {
-      // Errors are displayed below fields, so a toast might be redundant
-    } else if (state.message) {
+    // We redirect on success, so no toast needed here.
+    if (state?.message && !state.success && state.errors) {
+      // Errors are displayed below fields
+    } else if (state?.message) {
       toast({ title: "خطأ", description: state.message, variant: 'destructive' });
     }
   }, [state, toast]);
@@ -63,7 +61,7 @@ export function AddPatientForm() {
     <Card>
       <CardHeader>
         <CardTitle>إضافة مريض جديد</CardTitle>
-        <CardDescription>املأ النموذج لإضافة مريض جديد وإنشاء رمز الوصول إلى نتائجه.</CardDescription>
+        <CardDescription>املأ النموذج لإضافة مريض وإنشاء رمز الوصول الخاص به. سيتم توجيهك إلى صفحة المريض لتحميل المزيد من الملفات.</CardDescription>
       </CardHeader>
       <CardContent>
         <form action={dispatch} className="space-y-4">
@@ -76,7 +74,7 @@ export function AddPatientForm() {
           <div className="space-y-2">
             <Label htmlFor="accessCode">رمز الوصول</Label>
             <div className="flex gap-2">
-              <Input id="accessCode" name="accessCode" value={accessCode} readOnly placeholder="إنشاء رمز" />
+              <Input id="accessCode" name="accessCode" value={accessCode} onChange={(e) => setAccessCode(e.target.value)} placeholder="إنشاء أو إدخال رمز" required />
               <Button type="button" variant="outline" onClick={generateCode} disabled={isGenerating || patientName.length < 3}>
                 {isGenerating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                 <span className="mr-2 hidden sm:inline">إنشاء</span>
@@ -86,9 +84,9 @@ export function AddPatientForm() {
           </div>
           
           <div className="space-y-2">
-              <Label>ملف النتيجة</Label>
+              <Label>ملف النتيجة الأولي (اختياري)</Label>
               <Input type="file" name="resultFile" />
-              <p className="text-xs text-muted-foreground">PDF, JPG, PNG مقبول. (التحميل وهمي)</p>
+              <p className="text-xs text-muted-foreground">PDF, JPG, PNG, etc. يمكنك إضافة المزيد لاحقًا.</p>
           </div>
 
           <div className="space-y-2">
@@ -114,3 +112,5 @@ export function AddPatientForm() {
     </Card>
   );
 }
+
+    

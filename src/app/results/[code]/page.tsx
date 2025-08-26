@@ -4,7 +4,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
-import { FileText, Download, Clock, ShieldCheck, User, Calendar, AlertCircle } from 'lucide-react';
+import { FileText, Download, Clock, ShieldCheck, User, Calendar, AlertCircle, File as FileIcon, Edit } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { format } from 'date-fns';
@@ -40,7 +40,7 @@ export default async function ResultPage({ params }: { params: { code: string } 
   return (
     <div className="flex min-h-screen flex-col">
         <Header />
-        <main className="flex-1 flex items-center justify-center py-12">
+        <main className="flex-1 flex items-center justify-center py-12 bg-slate-50 dark:bg-slate-900/50">
             <Card className="w-full max-w-3xl">
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
@@ -72,40 +72,61 @@ export default async function ResultPage({ params }: { params: { code: string } 
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <Calendar className="h-4 w-4 text-muted-foreground" />
-                                    <strong>تاريخ المعالجة:</strong> {format(patient.uploadedAt, "PPP", { locale: ar })}
+                                    <strong>آخر تحديث:</strong> {format(patient.uploadedAt, "PPP", { locale: ar })}
                                 </div>
                             </div>
-                            <div className="p-4 border rounded-lg bg-background">
-                                <h3 className="font-semibold mb-4 flex items-center gap-2">
+
+                            {patient.notes && (
+                                <div>
+                                    <h3 className="font-semibold mb-2 flex items-center gap-2">
+                                        <Edit className="text-primary" />
+                                        ملاحظات الطبيب
+                                    </h3>
+                                    <p className="p-4 border rounded-lg bg-background text-sm whitespace-pre-wrap font-sans">{patient.notes}</p>
+                                </div>
+                            )}
+
+                            <div className="space-y-4">
+                                <h3 className="font-semibold flex items-center gap-2">
                                     <FileText className="text-primary" />
-                                    تفاصيل النتيجة
+                                    ملفات النتائج
                                 </h3>
-                                {patient.resultType === 'pdf' && (
-                                    <div className="text-center space-y-4">
-                                        <p>نتائجك متاحة كملف PDF.</p>
-                                        <Button asChild>
-                                            <a href={patient.resultUrl} download>
-                                                <Download className="ml-2 h-4 w-4" />
-                                                تنزيل PDF
-                                            </a>
-                                        </Button>
-                                    </div>
-                                )}
-                                {patient.resultType === 'image' && (
-                                    <div className="space-y-4">
-                                        <Image src={patient.resultUrl} alt="Lab result" width={800} height={1100} className="rounded-md border" data-ai-hint="lab report" />
-                                        <Button asChild>
-                                            <a href={patient.resultUrl} download>
-                                                <Download className="ml-2 h-4 w-4" />
-                                                تنزيل الصورة
-                                            </a>
-                                        </Button>
-                                    </div>
-                                )}
                                 {patient.resultType === 'text' && (
-                                    <pre className="p-4 bg-muted rounded-md text-sm whitespace-pre-wrap font-sans">
+                                     <pre className="p-4 bg-muted rounded-md text-sm whitespace-pre-wrap font-sans">
                                         {patient.resultText}
                                     </pre>
+                                )}
+                                {(patient.resultType === 'files' && patient.files && patient.files.length > 0) ? (
+                                    <ul className="space-y-3">
+                                        {patient.files.map(file => (
+                                            <li key={file.id} className="flex items-center justify-between p-3 rounded-lg border bg-background">
+                                                <div className="flex items-center gap-3">
+                                                    <FileIcon className="h-6 w-6 text-muted-foreground" />
+                                                    <span className="font-medium">{file.name}</span>
+                                                </div>
+                                                <Button asChild size="sm">
+                                                    <a href={file.url} download>
+                                                        <Download className="ml-2 h-4 w-4" />
+                                                        تنزيل
+                                                    </a>
+                                                </Button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : ( (patient.resultType === 'pdf' || patient.resultType === 'image') && (
+                                    <div className="text-center space-y-4 p-4 border rounded-lg">
+                                        <p>نتائجك جاهزة للتنزيل.</p>
+                                        <Button asChild>
+                                            <a href={patient.resultUrl} download>
+                                                <Download className="ml-2 h-4 w-4" />
+                                                تنزيل {patient.resultType === 'pdf' ? 'PDF' : 'الصورة'}
+                                            </a>
+                                        </Button>
+                                    </div>
+                                ))}
+
+                                {(!patient.files || patient.files.length === 0) && patient.resultType !== 'text' && patient.resultType !== 'pdf' && patient.resultType !== 'image' && (
+                                    <p className="text-muted-foreground text-center py-4">لا توجد ملفات نتائج متاحة حاليًا.</p>
                                 )}
                             </div>
                         </div>
@@ -117,3 +138,5 @@ export default async function ResultPage({ params }: { params: { code: string } 
     </div>
   );
 }
+
+    

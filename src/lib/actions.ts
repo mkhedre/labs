@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { addPatient as dbAddPatient } from '@/lib/data';
 import { generateUniqueCode } from '@/ai/flows/generate-unique-code';
 import type { Patient } from './types';
+import { redirect } from 'next/navigation';
 
 export async function handleGenerateCode(patientName: string) {
   'use server';
@@ -43,22 +44,38 @@ export async function createPatientAction(prevState: any, formData: FormData) {
 
     const { name, accessCode, availabilityDate } = validatedFields.data;
 
+    const file = formData.get('resultFile') as File;
+    let initialFiles = [];
+
     // Here you would handle file upload to a service like S3 and get the URL
     // For this example, we'll use a placeholder.
+    if (file && file.size > 0) {
+        initialFiles.push({
+            id: `file-${Date.now()}`,
+            name: file.name,
+            url: '/results/sample.pdf', // Placeholder URL
+            uploadedAt: new Date(),
+        })
+    }
+
+
     const newPatientData: Omit<Patient, 'id' | 'uploadedAt'> = {
         name,
         accessCode,
         availabilityDate: new Date(availabilityDate),
-        resultUrl: '/results/sample.pdf',
-        resultType: 'pdf', // Assuming PDF for now
+        resultUrl: initialFiles.length > 0 ? initialFiles[0].url : '',
+        resultType: initialFiles.length > 0 ? 'files' : 'text', // Default to text if no file
+        files: initialFiles,
+        notes: '',
     };
 
     try {
-        await dbAddPatient(newPatientData);
+        const newPatient = await dbAddPatient(newPatientData);
+        revalidatePath('/dashboard');
+        redirect(`/dashboard/patient/${newPatient.id}`)
     } catch(e) {
         return { message: "خطأ في قاعدة البيانات: فشل في إنشاء المريض." };
     }
-
-    revalidatePath('/dashboard');
-    return { message: `تمت إضافة المريض ${name} بنجاح.`, success: true, errors: {} };
 }
+
+    
