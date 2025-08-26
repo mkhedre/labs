@@ -35,7 +35,7 @@ export default async function ResultPage({ params }: { params: { code: string } 
     );
   }
 
-  const isAvailable = now >= patient.availabilityDate;
+  const isAvailable = new Date() >= new Date(patient.availabilityDate);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -59,7 +59,7 @@ export default async function ResultPage({ params }: { params: { code: string } 
                             <AlertDescription>
                                 يتم معالجة نتائجك. ستكون متاحة بعد{' '}
                                 <span className="font-semibold">
-                                    {format(patient.availabilityDate, "PPP 'في' p", { locale: ar })}
+                                    {format(new Date(patient.availabilityDate), "PPP 'في' p", { locale: ar })}
                                 </span>.
                             </AlertDescription>
                         </Alert>
@@ -72,7 +72,7 @@ export default async function ResultPage({ params }: { params: { code: string } 
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <Calendar className="h-4 w-4 text-muted-foreground" />
-                                    <strong>آخر تحديث:</strong> {format(patient.uploadedAt, "PPP", { locale: ar })}
+                                    <strong>آخر تحديث:</strong> {format(new Date(patient.uploadedAt), "PPP", { locale: ar })}
                                 </div>
                             </div>
 
@@ -96,7 +96,7 @@ export default async function ResultPage({ params }: { params: { code: string } 
                                         {patient.resultText}
                                     </pre>
                                 )}
-                                {(patient.resultType === 'files' && patient.files && patient.files.length > 0) ? (
+                                {(patient.files && patient.files.length > 0) ? (
                                     <ul className="space-y-3">
                                         {patient.files.map(file => (
                                             <li key={file.id} className="flex items-center justify-between p-3 rounded-lg border bg-background">
@@ -105,7 +105,7 @@ export default async function ResultPage({ params }: { params: { code: string } 
                                                     <span className="font-medium">{file.name}</span>
                                                 </div>
                                                 <Button asChild size="sm">
-                                                    <a href={file.url} download>
+                                                    <a href={file.url} download target="_blank" rel="noopener noreferrer">
                                                         <Download className="ml-2 h-4 w-4" />
                                                         تنزيل
                                                     </a>
@@ -113,19 +113,7 @@ export default async function ResultPage({ params }: { params: { code: string } 
                                             </li>
                                         ))}
                                     </ul>
-                                ) : ( (patient.resultType === 'pdf' || patient.resultType === 'image') && (
-                                    <div className="text-center space-y-4 p-4 border rounded-lg">
-                                        <p>نتائجك جاهزة للتنزيل.</p>
-                                        <Button asChild>
-                                            <a href={patient.resultUrl} download>
-                                                <Download className="ml-2 h-4 w-4" />
-                                                تنزيل {patient.resultType === 'pdf' ? 'PDF' : 'الصورة'}
-                                            </a>
-                                        </Button>
-                                    </div>
-                                ))}
-
-                                {(!patient.files || patient.files.length === 0) && patient.resultType !== 'text' && patient.resultType !== 'pdf' && patient.resultType !== 'image' && (
+                                ) : (
                                     <p className="text-muted-foreground text-center py-4">لا توجد ملفات نتائج متاحة حاليًا.</p>
                                 )}
                             </div>
@@ -138,5 +126,3 @@ export default async function ResultPage({ params }: { params: { code: string } 
     </div>
   );
 }
-
-    

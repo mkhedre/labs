@@ -2,9 +2,9 @@
 
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
-import { addPatient as dbAddPatient } from '@/lib/data';
+import { addPatient as dbAddPatient, addResultFile } from '@/lib/data';
 import { generateUniqueCode } from '@/ai/flows/generate-unique-code';
-import type { Patient } from './types';
+import type { Patient, PatientData } from './types';
 import { redirect } from 'next/navigation';
 
 export async function handleGenerateCode(patientName: string) {
@@ -45,28 +45,13 @@ export async function createPatientAction(prevState: any, formData: FormData) {
 
     const { name, accessCode, availabilityDate } = validatedFields.data;
 
-    const file = formData.get('resultFile') as File;
-    let initialFiles = [];
-
-    // Here you would handle file upload to a service like S3 and get the URL
-    // For this example, we'll use a placeholder.
-    if (file && file.size > 0) {
-        initialFiles.push({
-            id: `file-${Date.now()}`,
-            name: file.name,
-            url: '/results/sample.pdf', // Placeholder URL
-            uploadedAt: new Date(),
-        })
-    }
-
-
-    const newPatientData: Omit<Patient, 'id' | 'uploadedAt'> = {
+    const newPatientData: PatientData = {
         name,
         accessCode,
         availabilityDate: new Date(availabilityDate),
-        resultUrl: initialFiles.length > 0 ? initialFiles[0].url : '',
-        resultType: initialFiles.length > 0 ? 'files' : 'text', // Default to text if no file
-        files: initialFiles,
+        resultUrl: '',
+        resultType: 'text', // Default to text if no file
+        files: [],
         notes: '',
     };
 
@@ -74,21 +59,26 @@ export async function createPatientAction(prevState: any, formData: FormData) {
     try {
         const newPatient = await dbAddPatient(newPatientData);
         newPatientId = newPatient.id;
+
+        const file = formData.get('resultFile') as File;
+        if (file && file.size > 0 && newPatientId) {
+            await addResultFile(newPatientId, file);
+        }
+
         revalidatePath('/dashboard');
         
-    } catch(e) {
+    } catch(e: any) {
+        console.error(e);
         return { message: "خطأ في قاعدة البيانات: فشل في إنشاء المريض.", success: false };
     }
     
-    // We will no longer redirect to avoid 404s with the mock database.
-    // In a real application with a persistent database, redirecting would be the correct approach.
-    // if (newPatientId) {
-    //     redirect(`/dashboard/patient/${newPatientId}`);
-    // }
+    if (newPatientId) {
+        redirect(`/dashboard/patient/${newPatientId}`);
+    }
     
-    // Instead, we will return a success message. The component will need to handle this.
+    // This part will not be reached due to redirect, but it's good practice.
     return {
         success: true,
-        message: `تم إنشاء المريض ${name} بنجاح! يمكنك الآن تعديله من القائمة.`,
+        message: `تم إنشاء المريض ${name} بنجاح!`,
     };
 }

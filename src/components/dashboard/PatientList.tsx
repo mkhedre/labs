@@ -14,9 +14,10 @@ import { ar } from 'date-fns/locale';
 import { Button } from '../ui/button';
 import { Pencil } from 'lucide-react';
 import Link from 'next/link';
+import { Patient } from '@/lib/types';
 
 export async function PatientList() {
-  const patients = await getPatients();
+  const patients: Patient[] = await getPatients();
   const now = new Date();
 
   return (
@@ -41,13 +42,13 @@ export async function PatientList() {
                 <TableCell className="font-medium">{patient.name}</TableCell>
                 <TableCell>{patient.accessCode}</TableCell>
                 <TableCell>
-                  {now >= patient.availabilityDate ? (
+                  {now >= new Date(patient.availabilityDate) ? (
                     <Badge variant="success">جاهز</Badge>
                   ) : (
                     <Badge variant="secondary">قيد الانتظار</Badge>
                   )}
                 </TableCell>
-                <TableCell>{format(patient.availabilityDate, 'PPP p', { locale: ar })}</TableCell>
+                <TableCell>{format(new Date(patient.availabilityDate), 'PPP p', { locale: ar })}</TableCell>
                 <TableCell className="text-right">
                     <Button asChild variant="ghost" size="icon">
                         <Link href={`/dashboard/patient/${patient.id}`}>

@@ -2,20 +2,21 @@ export type ResultFile = {
   id: string;
   name: string;
   url: string;
-  uploadedAt: Date;
+  uploadedAt: any; // Stored as Timestamp in Firestore
 };
 
-export type Patient = {
-  id: string;
+export interface PatientData {
   name: string;
   accessCode: string;
-  resultUrl: string; // This can be a link to the primary result or be deprecated
-  resultType: 'pdf' | 'image' | 'text' | 'files'; // 'files' indicates multiple results
+  resultUrl: string;
+  resultType: 'pdf' | 'image' | 'text' | 'files';
   resultText?: string;
   notes?: string;
-  files?: ResultFile[];
-  uploadedAt: Date;
-  availabilityDate: Date;
-};
+  files: ResultFile[];
+  availabilityDate: any; // Stored as Timestamp in Firestore
+}
 
-    
+export type Patient = PatientData & {
+  id: string;
+  uploadedAt: any; // Stored as Timestamp in Firestore
+};

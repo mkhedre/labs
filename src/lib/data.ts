@@ -1,96 +1,116 @@
-import type { Patient, ResultFile } from './types';
+import { db, storage } from '@/lib/firebase';
+import {
+  collection,
+  query,
+  where,
+  getDocs,
+  doc,
+  getDoc,
+  addDoc,
+  updateDoc,
+  arrayUnion,
+  orderBy,
+  Timestamp,
+} from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import type { Patient, ResultFile, PatientData } from './types';
+import { v4 as uuidv4 } from 'uuid';
 
-// Mock data to simulate a database
-let patients: Patient[] = [
-  {
-    id: '1',
-    name: 'جون دو',
-    accessCode: 'JDOE831A',
-    resultUrl: '/results/sample.pdf',
-    resultType: 'files',
-    files: [
-        { id: 'file-1', name: 'Blood_Test_Results.pdf', url: '/results/sample.pdf', uploadedAt: new Date('2024-07-20T10:00:00Z') },
-        { id: 'file-2', name: 'Cardiology_Report.pdf', url: '/results/sample.pdf', uploadedAt: new Date('2024-07-20T11:00:00Z') },
-    ],
-    notes: 'يظهر المريض تحسنًا. إعادة الفحص بعد 3 أشهر.',
-    uploadedAt: new Date('2024-07-20T10:00:00Z'),
-    availabilityDate: new Date('2024-07-21T17:00:00Z'),
-  },
-  {
-    id: '2',
-    name: 'جين سميث',
-    accessCode: 'SJAN295B',
-    resultUrl: 'https://picsum.photos/800/1100',
-    resultType: 'files',
-    files: [
-        { id: 'file-3', name: 'x-ray.jpg', url: 'https://picsum.photos/800/1100', uploadedAt: new Date('2024-07-19T14:30:00Z') }
-    ],
-    uploadedAt: new Date('2024-07-19T14:30:00Z'),
-    availabilityDate: new Date(), // Available now
-  },
-    {
-    id: '3',
-    name: 'بيتر جونز',
-    accessCode: 'PJON112C',
-    resultUrl: '',
-    resultType: 'text',
-    resultText: 'فصيلة الدم: O+\nالكوليسترول: 180 مجم/ديسيلتر\nالجلوكوز: 95 مجم/ديسيلتر',
-    files: [],
-    uploadedAt: new Date('2024-07-21T09:00:00Z'),
-    availabilityDate: new Date(new Date().getTime() + 24 * 60 * 60 * 1000), // Available tomorrow
-  },
-];
+
+function patientFromDoc(doc: any): Patient {
+    const data = doc.data();
+    return {
+        id: doc.id,
+        ...data,
+        uploadedAt: data.uploadedAt instanceof Timestamp ? data.uploadedAt.toDate() : new Date(data.uploadedAt),
+        availabilityDate: data.availabilityDate instanceof Timestamp ? data.availabilityDate.toDate() : new Date(data.availabilityDate),
+        files: (data.files || []).map((file: any) => ({
+            ...file,
+            uploadedAt: file.uploadedAt instanceof Timestamp ? file.uploadedAt.toDate() : new Date(file.uploadedAt),
+        }))
+    };
+}
+
 
 export async function getPatients(): Promise<Patient[]> {
-  // In a real app, you'd fetch this from a database
-  return Promise.resolve(patients);
+  const patientsCol = collection(db, 'patients');
+  const q = query(patientsCol, orderBy('uploadedAt', 'desc'));
+  const patientSnapshot = await getDocs(q);
+  const patientList = patientSnapshot.docs.map(doc => patientFromDoc(doc));
+  return patientList;
 }
 
 export async function getPatientById(id: string): Promise<Patient | null> {
-    const patient = patients.find(p => p.id === id);
-    return Promise.resolve(patient || null);
+    const patientDocRef = doc(db, 'patients', id);
+    const patientDoc = await getDoc(patientDocRef);
+
+    if (patientDoc.exists()) {
+        return patientFromDoc(patientDoc);
+    } else {
+        return null;
+    }
 }
 
 export async function getPatientByCode(accessCode: string): Promise<Patient | undefined> {
-  return Promise.resolve(patients.find(p => p.accessCode.toLowerCase() === accessCode.toLowerCase()));
+  const patientsCol = collection(db, 'patients');
+  const q = query(patientsCol, where('accessCode', '==', accessCode));
+  const querySnapshot = await getDocs(q);
+
+  if (!querySnapshot.empty) {
+    const patientDoc = querySnapshot.docs[0];
+    return patientFromDoc(patientDoc);
+  }
+  return undefined;
 }
 
-export async function addPatient(patient: Omit<Patient, 'id' | 'uploadedAt'>): Promise<Patient> {
-    const newPatient: Patient = {
-        ...patient,
-        id: `patient-${Date.now()}`,
+export async function addPatient(patientData: PatientData): Promise<Patient> {
+    const patientCollection = collection(db, 'patients');
+    const docRef = await addDoc(patientCollection, {
+        ...patientData,
         uploadedAt: new Date(),
-        files: patient.files || [],
+    });
+    return {
+        id: docRef.id,
+        ...patientData,
+        uploadedAt: new Date(),
     };
-    patients.unshift(newPatient); // Add to the beginning of the list
-    return Promise.resolve(newPatient);
 }
+
 
 export async function updatePatient(id: string, updates: Partial<Pick<Patient, 'name' | 'notes' | 'availabilityDate'>>): Promise<Patient> {
-    const patientIndex = patients.findIndex(p => p.id === id);
-    if (patientIndex === -1) {
-        throw new Error('Patient not found');
-    }
-    const updatedPatient = { ...patients[patientIndex], ...updates };
-    patients[patientIndex] = updatedPatient;
-    return Promise.resolve(updatedPatient);
+    const patientDocRef = doc(db, 'patients', id);
+    await updateDoc(patientDocRef, updates);
+    const updatedDoc = await getDoc(patientDocRef);
+    return patientFromDoc(updatedDoc);
 }
 
-export async function addResultFile(patientId: string, file: ResultFile): Promise<Patient> {
-    const patientIndex = patients.findIndex(p => p.id === patientId);
-    if (patientIndex === -1) {
-        throw new Error('Patient not found');
-    }
-    const patient = patients[patientIndex];
-    if (!patient.files) {
-        patient.files = [];
-    }
-    patient.files.push(file);
-    // If this is the first file, update the resultType
-    if(patient.files.length === 1) {
-        patient.resultType = 'files';
-    }
-    return Promise.resolve(patient);
-}
 
+export async function addResultFile(patientId: string, file: File): Promise<Patient> {
+    if (!file) {
+        throw new Error('No file provided');
+    }
+
+    // 1. Upload file to Firebase Storage
+    const storageRef = ref(storage, `results/${patientId}/${uuidv4()}-${file.name}`);
+    const uploadResult = await uploadBytes(storageRef, file);
+    const downloadURL = await getDownloadURL(uploadResult.ref);
+
+    // 2. Create a new file object for Firestore
+    const newResultFile: ResultFile = {
+        id: uuidv4(),
+        name: file.name,
+        url: downloadURL,
+        uploadedAt: new Date(),
+    };
+
+    // 3. Update patient document in Firestore
+    const patientDocRef = doc(db, 'patients', patientId);
+    await updateDoc(patientDocRef, {
+        files: arrayUnion(newResultFile),
+        // If this is the first file, update the resultType
+        resultType: 'files'
+    });
     
+    const updatedPatientDoc = await getDoc(patientDocRef);
+    return patientFromDoc(updatedPatientDoc);
+}

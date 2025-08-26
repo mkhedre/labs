@@ -76,24 +76,25 @@ export default function PatientEditPage({ params }: { params: { id: string } }) 
         if (!newFile || !patient) return;
         setIsUploading(true);
 
-        // In a real app, you'd upload the file and get a URL.
-        // For this demo, we'll just add it to our mock data.
-        const newResultFile: ResultFile = {
-            id: `file-${Date.now()}`,
-            name: newFile.name,
-            url: `/results/sample-${newFile.name.split('.').pop()}.pdf`, // Placeholder URL
-            uploadedAt: new Date(),
-        };
+        try {
+            const updatedPatient = await addResultFile(patient.id, newFile);
+            setPatient(updatedPatient);
+            setNewFile(null); // Reset file input
+            // Clear the file input visually
+            const fileInput = document.getElementById('resultFile') as HTMLInputElement;
+            if(fileInput) fileInput.value = '';
 
-        const updatedPatient = await addResultFile(patient.id, newResultFile);
-        setPatient(updatedPatient);
-        setNewFile(null); // Reset file input
-        
-        toast({
-            title: "نجاح",
-            description: "تم تحميل الملف بنجاح."
-        });
-
+            toast({
+                title: "نجاح",
+                description: "تم تحميل الملف بنجاح."
+            });
+        } catch (error) {
+             toast({
+                title: "خطأ",
+                description: "فشل تحميل الملف.",
+                variant: "destructive"
+            });
+        }
         setIsUploading(false);
     };
 
@@ -179,6 +180,11 @@ export default function PatientEditPage({ params }: { params: { id: string } }) 
                                             <TableCell className="font-medium">{file.name}</TableCell>
                                             <TableCell>{format(new Date(file.uploadedAt), "PPP", { locale: ar })}</TableCell>
                                             <TableCell className="text-right">
+                                                <Button variant="ghost" size="icon" asChild>
+                                                    <a href={file.url} target="_blank" rel="noopener noreferrer">
+                                                        <Download className="h-4 w-4" />
+                                                    </a>
+                                                </Button>
                                                 <Button variant="ghost" size="icon" disabled>
                                                     <Trash2 className="h-4 w-4" />
                                                 </Button>
@@ -198,5 +204,3 @@ export default function PatientEditPage({ params }: { params: { id: string } }) 
         </div>
     );
 }
-
-    
