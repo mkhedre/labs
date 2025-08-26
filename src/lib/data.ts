@@ -92,10 +92,12 @@ export async function addResultFile(patientId: string, file: File): Promise<Pati
 
     // 1. Upload file to Firebase Storage
     const storageRef = ref(storage, `results/${patientId}/${uuidv4()}-${file.name}`);
-    const uploadResult = await uploadBytes(storageRef, file);
-    const downloadURL = await getDownloadURL(uploadResult.ref);
+    await uploadBytes(storageRef, file);
+    
+    // 2. Get the full, public download URL with access token
+    const downloadURL = await getDownloadURL(storageRef);
 
-    // 2. Create a new file object for Firestore
+    // 3. Create a new file object for Firestore
     const newResultFile: ResultFile = {
         id: uuidv4(),
         name: file.name,
@@ -103,7 +105,7 @@ export async function addResultFile(patientId: string, file: File): Promise<Pati
         uploadedAt: new Date(),
     };
 
-    // 3. Update patient document in Firestore
+    // 4. Update patient document in Firestore
     const patientDocRef = doc(db, 'patients', patientId);
     await updateDoc(patientDocRef, {
         files: arrayUnion(newResultFile),
