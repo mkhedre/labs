@@ -14,7 +14,6 @@ import { format } from 'date-fns';
 import { ar } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
-import { useRouter } from 'next/navigation';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -27,7 +26,6 @@ function SubmitButton() {
 }
 
 export function AddPatientForm() {
-  const router = useRouter();
   const initialState = { message: null, errors: {}, success: false };
   const [state, dispatch] = useFormState(createPatientAction, initialState);
   const [date, setDate] = useState<Date>();
@@ -49,11 +47,12 @@ export function AddPatientForm() {
   };
   
   useEffect(() => {
-    // We redirect on success, so no toast needed here.
-    if (state?.message && !state.success && state.errors) {
-      // Errors are displayed below fields
-    } else if (state?.message) {
-      toast({ title: "خطأ", description: state.message, variant: 'destructive' });
+    if (state?.message && !state.success) {
+        if (state.errors) {
+            // Errors are displayed below fields
+        } else {
+            toast({ title: "خطأ", description: state.message, variant: 'destructive' });
+        }
     }
   }, [state, toast]);
 
@@ -112,5 +111,3 @@ export function AddPatientForm() {
     </Card>
   );
 }
-
-    

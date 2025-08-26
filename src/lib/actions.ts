@@ -39,6 +39,7 @@ export async function createPatientAction(prevState: any, formData: FormData) {
         return {
             errors: validatedFields.error.flatten().fieldErrors,
             message: 'الحقول ناقصة. فشل في إنشاء المريض.',
+            success: false,
         };
     }
 
@@ -69,13 +70,22 @@ export async function createPatientAction(prevState: any, formData: FormData) {
         notes: '',
     };
 
+    let newPatientId: string | undefined = undefined;
     try {
         const newPatient = await dbAddPatient(newPatientData);
+        newPatientId = newPatient.id;
         revalidatePath('/dashboard');
-        redirect(`/dashboard/patient/${newPatient.id}`)
     } catch(e) {
-        return { message: "خطأ في قاعدة البيانات: فشل في إنشاء المريض." };
+        return { message: "خطأ في قاعدة البيانات: فشل في إنشاء المريض.", success: false };
     }
-}
-
     
+    if (newPatientId) {
+        redirect(`/dashboard/patient/${newPatientId}`);
+    }
+
+    // This part is not expected to be reached if redirect works, but it's good practice.
+    return {
+        success: true,
+        message: 'Patient created successfully.',
+    };
+}
