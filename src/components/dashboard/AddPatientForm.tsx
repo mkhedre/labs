@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormState, useFormStatus } from 'react-dom';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { createPatientAction, handleGenerateCode } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,7 +20,7 @@ function SubmitButton() {
   return (
     <Button type="submit" disabled={pending} className="w-full">
       {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-      إضافة وتعديل المريض
+      إضافة مريض جديد
     </Button>
   );
 }
@@ -33,6 +33,7 @@ export function AddPatientForm() {
   const [accessCode, setAccessCode] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const { toast } = useToast();
+  const formRef = useRef<HTMLFormElement>(null);
 
   const generateCode = async () => {
     setIsGenerating(true);
@@ -47,8 +48,15 @@ export function AddPatientForm() {
   };
   
   useEffect(() => {
-    if (state?.message && !state.success) {
-        if (state.errors) {
+    if (state?.message) {
+        if (state.success) {
+            toast({ title: "نجاح", description: state.message });
+            // Reset form
+            formRef.current?.reset();
+            setPatientName('');
+            setAccessCode('');
+            setDate(undefined);
+        } else if (state.errors) {
             // Errors are displayed below fields
         } else {
             toast({ title: "خطأ", description: state.message, variant: 'destructive' });
@@ -60,10 +68,10 @@ export function AddPatientForm() {
     <Card>
       <CardHeader>
         <CardTitle>إضافة مريض جديد</CardTitle>
-        <CardDescription>املأ النموذج لإضافة مريض وإنشاء رمز الوصول الخاص به. سيتم توجيهك إلى صفحة المريض لتحميل المزيد من الملفات.</CardDescription>
+        <CardDescription>املأ النموذج لإضافة مريض وإنشاء رمز الوصول الخاص به. سيظهر المريض المضاف حديثًا في القائمة المجاورة.</CardDescription>
       </CardHeader>
       <CardContent>
-        <form action={dispatch} className="space-y-4">
+        <form ref={formRef} action={dispatch} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="name">الاسم الكامل للمريض</Label>
             <Input id="name" name="name" placeholder="على سبيل المثال، جون دو" required value={patientName} onChange={(e) => setPatientName(e.target.value)} />

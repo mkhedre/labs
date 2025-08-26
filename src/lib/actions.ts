@@ -75,17 +75,20 @@ export async function createPatientAction(prevState: any, formData: FormData) {
         const newPatient = await dbAddPatient(newPatientData);
         newPatientId = newPatient.id;
         revalidatePath('/dashboard');
+        
     } catch(e) {
         return { message: "خطأ في قاعدة البيانات: فشل في إنشاء المريض.", success: false };
     }
     
-    if (newPatientId) {
-        redirect(`/dashboard/patient/${newPatientId}`);
-    }
-
-    // This part is not expected to be reached if redirect works, but it's good practice.
+    // We will no longer redirect to avoid 404s with the mock database.
+    // In a real application with a persistent database, redirecting would be the correct approach.
+    // if (newPatientId) {
+    //     redirect(`/dashboard/patient/${newPatientId}`);
+    // }
+    
+    // Instead, we will return a success message. The component will need to handle this.
     return {
         success: true,
-        message: 'Patient created successfully.',
+        message: `تم إنشاء المريض ${name} بنجاح! يمكنك الآن تعديله من القائمة.`,
     };
 }
