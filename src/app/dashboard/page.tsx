@@ -2,6 +2,7 @@ import { AddPatientForm } from '@/components/dashboard/AddPatientForm';
 import { PatientList } from '@/components/dashboard/PatientList';
 import { Suspense } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Card, CardHeader, CardContent } from '@/components/ui/card';
 
 function PatientListSkeleton() {
     return (
