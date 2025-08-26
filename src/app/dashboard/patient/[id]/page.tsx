@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useTransition } from 'react';
+import { useState, useEffect, useTransition, useRef } from 'react';
 import { getPatientById, updatePatient, addResultFile } from '@/lib/data';
 import type { Patient, ResultFile } from '@/lib/types';
 import { notFound } from 'next/navigation';
@@ -33,6 +33,7 @@ export default function PatientEditPage({ params }: { params: { id: string } }) 
     const [isUploading, setIsUploading] = useState(false);
     const { toast } = useToast();
     const [newFile, setNewFile] = useState<File | null>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
         startTransition(async () => {
@@ -67,8 +68,10 @@ export default function PatientEditPage({ params }: { params: { id: string } }) 
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (e.target.files) {
+        if (e.target.files && e.target.files.length > 0) {
             setNewFile(e.target.files[0]);
+        } else {
+            setNewFile(null);
         }
     };
     
@@ -79,15 +82,16 @@ export default function PatientEditPage({ params }: { params: { id: string } }) 
         try {
             const updatedPatient = await addResultFile(patient.id, newFile);
             setPatient(updatedPatient);
-            setNewFile(null); // Reset file input
-            // Clear the file input visually
-            const fileInput = document.getElementById('resultFile') as HTMLInputElement;
-            if(fileInput) fileInput.value = '';
+            setNewFile(null); // Reset file state
 
             toast({
                 title: "نجاح",
                 description: "تم تحميل الملف بنجاح."
             });
+             // Clear the file input visually after success
+            if(fileInputRef.current) {
+                fileInputRef.current.value = '';
+            }
         } catch (error) {
              toast({
                 title: "خطأ",
@@ -158,7 +162,7 @@ export default function PatientEditPage({ params }: { params: { id: string } }) 
                     <div className="space-y-2">
                        <Label htmlFor="resultFile">إضافة ملف جديد</Label>
                        <div className="flex gap-2">
-                          <Input id="resultFile" type="file" onChange={handleFileChange} />
+                          <Input id="resultFile" type="file" ref={fileInputRef} onChange={handleFileChange} />
                           <Button onClick={handleAddFile} disabled={!newFile || isUploading} size="icon">
                               {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                           </Button>
