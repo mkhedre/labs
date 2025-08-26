@@ -4,8 +4,9 @@ import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { addPatient as dbAddPatient, addResultFile } from '@/lib/data';
 import { generateUniqueCode } from '@/ai/flows/generate-unique-code';
-import type { Patient, PatientData } from './types';
-import { redirect } from 'next/navigation';
+import type { PatientData, UserRole } from './types';
+import { createUserProfile, setUserRole } from './auth';
+import { auth as adminAuth } from './firebase-admin';
 
 export async function handleGenerateCode(patientName: string) {
   'use server';
@@ -24,13 +25,18 @@ export async function handleGenerateCode(patientName: string) {
 
 const AddPatientSchema = z.object({
   name: z.string().min(3, 'اسم المريض مطلوب.'),
+  patientEmail: z.string().email('بريد إلكتروني صالح مطلوب.'),
   accessCode: z.string().min(6, 'مطلوب رمز وصول صالح.'),
   availabilityDate: z.string().min(1, 'تاريخ التوفر مطلوب.'),
 });
 
 export async function createPatientAction(prevState: any, formData: FormData) {
+    // Note: In a real app, you'd get the doctor's UID from their session/token.
+    const doctorId = "dummyDoctorId"; // Placeholder
+    
     const validatedFields = AddPatientSchema.safeParse({
         name: formData.get('name'),
+        patientEmail: formData.get('patientEmail'),
         accessCode: formData.get('accessCode'),
         availabilityDate: formData.get('availabilityDate'),
     });
@@ -43,10 +49,11 @@ export async function createPatientAction(prevState: any, formData: FormData) {
         };
     }
 
-    const { name, accessCode, availabilityDate } = validatedFields.data;
+    const { name, accessCode, availabilityDate, patientEmail } = validatedFields.data;
 
     const newPatientData: PatientData = {
         name,
+        patientEmail,
         accessCode,
         availabilityDate: new Date(availabilityDate),
         resultUrl: '',
@@ -55,10 +62,9 @@ export async function createPatientAction(prevState: any, formData: FormData) {
         notes: '',
     };
 
-    let newPatientId: string | undefined = undefined;
     try {
-        const newPatient = await dbAddPatient(newPatientData);
-        newPatientId = newPatient.id;
+        const newPatient = await dbAddPatient(newPatientData, doctorId);
+        const newPatientId = newPatient.id;
 
         const file = formData.get('resultFile') as File;
         if (file && file.size > 0 && newPatientId) {
@@ -67,18 +73,39 @@ export async function createPatientAction(prevState: any, formData: FormData) {
 
         revalidatePath('/dashboard');
         
+        return {
+            success: true,
+            message: `تم إنشاء المريض ${name} بنجاح!`,
+        };
+        
     } catch(e: any) {
         console.error(e);
         return { message: "خطأ في قاعدة البيانات: فشل في إنشاء المريض.", success: false };
     }
-    
-    if (newPatientId) {
-        redirect(`/dashboard/patient/${newPatientId}`);
+}
+
+
+const SignupSchema = z.object({
+  uid: z.string(),
+  email: z.string().email(),
+  name: z.string().min(1),
+  role: z.enum(['patient', 'doctor']),
+});
+
+export async function signupAction(data: z.infer<typeof SignupSchema>) {
+    const validatedData = SignupSchema.safeParse(data);
+    if(!validatedData.success) {
+        return { success: false, message: 'البيانات غير صالحة.' };
     }
-    
-    // This part will not be reached due to redirect, but it's good practice.
-    return {
-        success: true,
-        message: `تم إنشاء المريض ${name} بنجاح!`,
-    };
+
+    const { uid, email, name, role } = validatedData.data;
+
+    try {
+        await setUserRole(uid, role);
+        await createUserProfile(uid, email, role, name);
+        return { success: true, message: 'تم إنشاء المستخدم بنجاح.' };
+    } catch (error) {
+        console.error(error);
+        return { success: false, message: 'فشل في عملية إنشاء المستخدم.' };
+    }
 }

@@ -30,6 +30,7 @@ export function AddPatientForm() {
   const [state, dispatch] = useFormState(createPatientAction, initialState);
   const [date, setDate] = useState<Date>();
   const [patientName, setPatientName] = useState('');
+  const [patientEmail, setPatientEmail] = useState('');
   const [accessCode, setAccessCode] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const { toast } = useToast();
@@ -54,6 +55,7 @@ export function AddPatientForm() {
             // Reset form
             formRef.current?.reset();
             setPatientName('');
+            setPatientEmail('');
             setAccessCode('');
             setDate(undefined);
         } else if (state.errors) {
@@ -68,7 +70,7 @@ export function AddPatientForm() {
     <Card>
       <CardHeader>
         <CardTitle>إضافة مريض جديد</CardTitle>
-        <CardDescription>املأ النموذج لإضافة مريض وإنشاء رمز الوصول الخاص به. سيظهر المريض المضاف حديثًا في القائمة المجاورة.</CardDescription>
+        <CardDescription>املأ النموذج لإضافة مريض وإنشاء رمز الوصول الخاص به.</CardDescription>
       </CardHeader>
       <CardContent>
         <form ref={formRef} action={dispatch} className="space-y-4">
@@ -76,6 +78,12 @@ export function AddPatientForm() {
             <Label htmlFor="name">الاسم الكامل للمريض</Label>
             <Input id="name" name="name" placeholder="على سبيل المثال، جون دو" required value={patientName} onChange={(e) => setPatientName(e.target.value)} />
             {state.errors?.name && <p className="text-sm font-medium text-destructive">{state.errors.name[0]}</p>}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="patientEmail">البريد الإلكتروني للمريض</Label>
+            <Input id="patientEmail" name="patientEmail" type="email" placeholder="patient@example.com" required value={patientEmail} onChange={(e) => setPatientEmail(e.target.value)} />
+            {state.errors?.patientEmail && <p className="text-sm font-medium text-destructive">{state.errors.patientEmail[0]}</p>}
           </div>
 
           <div className="space-y-2">

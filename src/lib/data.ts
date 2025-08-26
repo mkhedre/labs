@@ -63,14 +63,25 @@ export async function getPatientByCode(accessCode: string): Promise<Patient | un
   return undefined;
 }
 
-export async function addPatient(patientData: PatientData): Promise<Patient> {
+
+export async function getPatientRecordsByEmail(email: string): Promise<Patient[]> {
+    const patientsCol = collection(db, 'patients');
+    const q = query(patientsCol, where('patientEmail', '==', email), orderBy('uploadedAt', 'desc'));
+    const patientSnapshot = await getDocs(q);
+    const patientList = patientSnapshot.docs.map(doc => patientFromDoc(doc));
+    return patientList;
+}
+
+export async function addPatient(patientData: PatientData, doctorId: string): Promise<Patient> {
     const patientCollection = collection(db, 'patients');
     const docRef = await addDoc(patientCollection, {
         ...patientData,
+        doctorId: doctorId,
         uploadedAt: new Date(),
     });
     return {
         id: docRef.id,
+        doctorId: doctorId,
         ...patientData,
         uploadedAt: new Date(),
     };

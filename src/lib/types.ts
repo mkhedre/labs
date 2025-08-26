@@ -7,6 +7,8 @@ export type ResultFile = {
 
 export interface PatientData {
   name: string;
+  // A patient may not have an account yet, so email is used to link
+  patientEmail: string; 
   accessCode: string;
   resultUrl: string;
   resultType: 'pdf' | 'image' | 'text' | 'files';
@@ -19,4 +21,15 @@ export interface PatientData {
 export type Patient = PatientData & {
   id: string;
   uploadedAt: any; // Stored as Timestamp in Firestore
+  // UID of the doctor who created this record
+  doctorId: string; 
 };
+
+export type UserRole = 'doctor' | 'patient';
+
+export interface UserProfile {
+    uid: string;
+    email: string;
+    role: UserRole;
+    name?: string;
+}
