@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
     return (
         <SidebarProvider>
-            <Sidebar>
+            <Sidebar side="right">
                 <SidebarHeader>
                     <Link href="/" className="flex items-center gap-2 font-bold text-lg">
                         <FlaskConical className="h-6 w-6 text-primary" />
@@ -36,7 +36,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                             <span className="font-semibold text-sm">د. سميث</span>
                             <span className="text-xs text-muted-foreground">طبيب قلب</span>
                         </div>
-                        <Button variant="ghost" size="icon" className="ml-auto" asChild>
+                        <Button variant="ghost" size="icon" className="mr-auto" asChild>
                             <Link href="/">
                                 <LogOut />
                             </Link>
@@ -47,8 +47,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <SidebarInset>
                 <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
                     <div className="container flex h-14 items-center">
+                        <div className="flex-1" />
                         <SidebarTrigger className="md:hidden" />
-                        <h1 className="font-semibold text-xl ml-4 md:ml-0">لوحة تحكم الطبيب</h1>
+                        <h1 className="font-semibold text-xl mr-4 md:mr-0">لوحة تحكم الطبيب</h1>
                     </div>
                 </header>
                 <main className="p-4 md:p-8">
