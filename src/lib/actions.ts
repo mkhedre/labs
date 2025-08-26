@@ -6,7 +6,6 @@ import { addPatient as dbAddPatient, addResultFile } from '@/lib/data';
 import { generateUniqueCode } from '@/ai/flows/generate-unique-code';
 import type { PatientData, UserRole } from './types';
 import { createUserProfile, setUserRole } from './auth';
-import { auth as adminAuth } from './firebase-admin';
 
 export async function handleGenerateCode(patientName: string) {
   'use server';
@@ -105,7 +104,7 @@ export async function signupAction(data: z.infer<typeof SignupSchema>) {
         await createUserProfile(uid, email, role, name);
         return { success: true, message: 'تم إنشاء المستخدم بنجاح.' };
     } catch (error) {
-        console.error(error);
+        console.error("Error in signupAction:", error);
         return { success: false, message: 'فشل في عملية إنشاء المستخدم.' };
     }
 }
